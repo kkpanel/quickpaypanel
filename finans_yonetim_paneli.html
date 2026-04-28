@@ -1,0 +1,844 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --font: 'DM Sans', system-ui, sans-serif;
+    --sidebar-w: 220px;
+    --accent: #1a5cff;
+    --accent-light: #e8eeff;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --warn: #d97706;
+    --warn-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --pending: #7c3aed;
+    --pending-light: #ede9fe;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  body { font-family: var(--font); background: var(--color-background-tertiary); min-height: 100vh; }
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--color-background-primary);
+    border-right: 0.5px solid var(--color-border-tertiary);
+    display: flex; flex-direction: column;
+    flex-shrink: 0; overflow-y: auto;
+    padding: 0;
+  }
+  .sidebar-logo {
+    padding: 20px 18px 16px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: #1a5cff;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 600; font-size: 13px; letter-spacing: -0.5px;
+  }
+  .logo-text { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+  .logo-sub { font-size: 11px; color: var(--color-text-secondary); }
+  .nav-section { padding: 12px 10px 4px; }
+  .nav-section-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--color-text-tertiary); text-transform: uppercase;
+    padding: 0 8px; margin-bottom: 4px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; color: var(--color-text-secondary);
+    transition: all 0.15s; margin-bottom: 1px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto; background: var(--accent); color: white;
+    font-size: 10px; font-weight: 600; padding: 2px 6px;
+    border-radius: 20px; min-width: 18px; text-align: center;
+  }
+  .sidebar-user {
+    margin-top: auto; padding: 12px 14px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-light); color: var(--accent);
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+  .user-role {
+    font-size: 10px; color: var(--color-text-tertiary);
+    background: var(--color-background-secondary);
+    padding: 1px 6px; border-radius: 4px; display: inline-block;
+    margin-top: 1px;
+  }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar {
+    padding: 14px 24px; border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-primary);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .topbar-title { font-size: 15px; font-weight: 600; color: var(--color-text-primary); flex: 1; }
+  .topbar-btn {
+    padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-outline {
+    background: transparent; color: var(--color-text-secondary);
+    border: 0.5px solid var(--color-border-secondary);
+  }
+  .btn-outline:hover { background: var(--color-background-secondary); }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #1349e8; }
+  .btn-danger { background: var(--danger-light); color: var(--danger); }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+  .content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Login */
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--color-background-tertiary); padding: 20px;
+  }
+  .login-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--radius-lg); padding: 36px 32px;
+    width: 100%; max-width: 380px;
+  }
+  .login-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+  .login-heading { font-size: 20px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 4px; }
+  .login-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; padding: 9px 12px; border-radius: 8px; font-size: 13px;
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary); outline: none;
+    transition: border 0.15s;
+  }
+  .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,92,255,0.12); }
+  .login-error {
+    background: var(--danger-light); color: var(--danger);
+    font-size: 12px; padding: 9px 12px; border-radius: 8px;
+    margin-bottom: 14px; display: none;
+  }
+  .login-hint {
+    margin-top: 16px; font-size: 11px; color: var(--color-text-tertiary);
+    background: var(--color-background-secondary);
+    padding: 8px 12px; border-radius: 8px; line-height: 1.6;
+  }
+  .login-hint b { color: var(--color-text-secondary); }
+
+  /* Stats grid */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--radius-lg); padding: 16px 18px;
+  }
+  .stat-label { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 8px; font-weight: 500; }
+  .stat-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+  .stat-change {
+    font-size: 11px; margin-top: 6px; font-weight: 500;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .change-up { color: var(--success); }
+  .change-down { color: var(--danger); }
+
+  /* Cards */
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--radius-lg); overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    padding: 14px 18px; border-bottom: 0.5px solid var(--color-border-tertiary);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--color-text-primary); flex: 1; }
+  .card-body { padding: 14px 18px; }
+
+  /* Table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th {
+    text-align: left; font-size: 10px; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--color-text-tertiary);
+    padding: 8px 12px; border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+  }
+  .data-table td {
+    padding: 11px 12px; border-bottom: 0.5px solid var(--color-border-tertiary);
+    color: var(--color-text-primary); vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--color-background-secondary); }
+  .mono { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--color-text-secondary); }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 500; padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .badge-success { background: var(--success-light); color: var(--success); }
+  .badge-warn { background: var(--warn-light); color: var(--warn); }
+  .badge-danger { background: var(--danger-light); color: var(--danger); }
+  .badge-pending { background: var(--pending-light); color: var(--pending); }
+  .badge-info { background: var(--accent-light); color: var(--accent); }
+  .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* IBAN form */
+  .iban-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .iban-form { background: var(--color-background-secondary); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+
+  /* Log */
+  .log-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+    font-size: 12px;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-dot {
+    width: 7px; height: 7px; border-radius: 50%; margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .log-time { color: var(--color-text-tertiary); font-size: 10px; font-family: 'DM Mono', monospace; min-width: 70px; }
+  .log-msg { color: var(--color-text-secondary); flex: 1; line-height: 1.5; }
+  .log-user { color: var(--color-text-tertiary); font-size: 10px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); padding: 0 18px; }
+  .tab {
+    padding: 10px 14px; font-size: 12px; font-weight: 500; cursor: pointer;
+    color: var(--color-text-tertiary); border-bottom: 2px solid transparent;
+    transition: all 0.15s; margin-bottom: -0.5px;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover { color: var(--color-text-primary); }
+
+  /* Modal overlay */
+  .modal-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.35);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--radius-lg); padding: 24px;
+    width: 90%; max-width: 440px;
+  }
+  .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--color-text-primary); }
+  .modal-actions { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+
+  /* Role chip */
+  .role-admin { background: #fef3c7; color: #92400e; font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+  .role-operator { background: var(--accent-light); color: var(--accent); font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+
+  /* Filter bar */
+  .filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    cursor: pointer; border: 0.5px solid var(--color-border-secondary);
+    background: transparent; color: var(--color-text-secondary);
+    transition: all 0.12s;
+  }
+  .filter-chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .filter-chip:hover:not(.active) { background: var(--color-background-secondary); }
+
+  /* Two column layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  @media (max-width: 700px) {
+    :root { --sidebar-w: 0px; }
+    .sidebar { display: none; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .iban-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 12px 14px; }
+    .content { padding: 14px; }
+  }
+</style>
+
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">PO</div>
+      <div><div class="logo-text">PAROVA Panel</div><div style="font-size:10px;color:var(--color-text-tertiary)">Güvenli Ödeme Paneli</div></div>
+    </div>
+    <div class="login-heading">Hoş geldiniz</div>
+    <div class="login-sub">Devam etmek için giriş yapın.</div>
+    <div class="login-error" id="loginError">Kullanıcı adı veya şifre hatalı.</div>
+    <div class="form-group">
+      <label class="form-label">Kullanıcı Adı</label>
+      <input class="form-input" id="loginUser" placeholder="admin veya operator" type="text" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Şifre</label>
+      <input class="form-input" id="loginPass" placeholder="••••••••" type="password" />
+    </div>
+    <button class="topbar-btn btn-primary" style="width:100%;padding:10px;font-size:13px;" onclick="doLogin()">Giriş Yap</button>
+    <div class="login-hint">
+      <b>Demo hesaplar:</b><br>
+      admin / admin123 → Yönetici<br>
+      operator / op456 → Operatör
+    </div>
+  </div>
+</div>
+
+<div class="app" id="appScreen" style="display:none; position:relative;">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">PO</div>
+      <div><div class="logo-text">PAROVA Panel</div><div style="font-size:10px;color:var(--color-text-tertiary)">v2.4.1</div></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Genel</div>
+      <button class="nav-item active" onclick="showPanel('dashboard',this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z"/></svg>
+        Gösterge Paneli
+      </button>
+      <button class="nav-item" onclick="showPanel('accounts',this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        Ödeme Hesapları
+      </button>
+      <button class="nav-item" onclick="showPanel('payments',this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
+        Gelen Talepler
+        <span class="nav-badge" id="incomingBadge">3</span>
+      </button>
+      <button class="nav-item" onclick="showPanel('withdrawals',this)">
+  <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+      d="M17 9l-5-5-5 5M12 4v12M5 19h14"/>
+  </svg>
+  Yatırım Talepleri
+</button>
+      <button class="nav-item" onclick="showPanel('withdrawals',this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+        Para Çekme
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Sistem</div>
+      <button class="nav-item" onclick="showPanel('logs',this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        İşlem Geçmişi
+      </button>
+      <button class="nav-item" onclick="showPanel('users',this)" id="userNavItem">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Kullanıcılar
+      </button>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar">A</div>
+      <div>
+        <div class="user-name" id="sidebarName">Admin</div>
+        <div class="user-role" id="sidebarRole">Yönetici</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Gösterge Paneli</div>
+      <button class="topbar-btn btn-outline" style="font-size:11px;" id="encryptBadge">
+        🔒 AES-256 Şifreleme Aktif
+      </button>
+      <button class="topbar-btn btn-outline" onclick="doLogout()">Çıkış</button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Toplam Bakiye</div>
+            <div class="stat-value">₺284.620</div>
+            <div class="stat-change change-up">↑ %4.2 bu ay</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Bekleyen İşlemler</div>
+            <div class="stat-value">7</div>
+            <div class="stat-change change-down">↑ 2 yeni talep</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Aylık Çekim</div>
+            <div class="stat-value">₺42.800</div>
+            <div class="stat-change change-up">↑ %11 artış</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Aktif Hesaplar</div>
+            <div class="stat-value">12</div>
+            <div class="stat-change" style="color:var(--color-text-tertiary)">3 banka, 9 ödeme sağlayıcı</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Son İşlemler</div>
+              <button class="topbar-btn btn-outline btn-sm" onclick="showPanel('logs',document.querySelector('.nav-item:nth-child(5)'))">Tümünü gör</button>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Alıcı</th><th>Tutar</th><th>Durum</th></tr></thead>
+              <tbody>
+                <tr><td>Ahmet Yılmaz</td><td style="font-weight:500">₺12.500</td><td><span class="badge badge-success"><span class="badge-dot"></span>Onaylı</span></td></tr>
+                <tr><td>Merve Demir</td><td style="font-weight:500">₺3.200</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Bekliyor</span></td></tr>
+                <tr><td>Can Aksoy</td><td style="font-weight:500">₺8.750</td><td><span class="badge badge-warn"><span class="badge-dot"></span>İnceleniyor</span></td></tr>
+                <tr><td>Zeynep Kara</td><td style="font-weight:500">₺1.600</td><td><span class="badge badge-success"><span class="badge-dot"></span>Onaylı</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Sistem Durumu</div></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                  <span style="color:var(--color-text-secondary)">Garanti BBVA API</span>
+                  <span class="badge badge-success">Aktif</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                  <span style="color:var(--color-text-secondary)">İş Bankası Gateway</span>
+                  <span class="badge badge-success">Aktif</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                  <span style="color:var(--color-text-secondary)">Papara Entegrasyonu</span>
+                  <span class="badge badge-warn">Yavaş</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                  <span style="color:var(--color-text-secondary)">Kripto Kapısı</span>
+                  <span class="badge badge-danger">Devre Dışı</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                  <span style="color:var(--color-text-secondary)">2FA Doğrulama</span>
+                  <span class="badge badge-success">Aktif</span>
+                </div>
+                <div style="margin-top:4px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary);font-size:11px;color:var(--color-text-tertiary);">
+                  Son güncelleme: Bugün 14:37 · Uptime: %99.7
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNTS -->
+      <div class="panel" id="panel-accounts">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Ödeme Hesabı Ekle</div>
+          </div>
+          <div class="card-body">
+            <div class="iban-form">
+              <div class="iban-grid">
+                <div class="form-group">
+                  <label class="form-label">Alıcı Adı</label>
+                  <input class="form-input" id="newRecipient" placeholder="Ad Soyad / Firma Adı" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">IBAN</label>
+                  <input class="form-input" id="newIban" placeholder="TR00 0000 0000 0000 0000 0000 00" style="font-family:'DM Mono',monospace;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Banka / Sağlayıcı</label>
+                  <select class="form-input" id="newBank">
+                    <option>Garanti BBVA</option>
+                    <option>İş Bankası</option>
+                    <option>Akbank</option>
+                    <option>Yapı Kredi</option>
+                    <option>Papara</option>
+                    <option>Diğer</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Hesap Tipi</label>
+                  <select class="form-input" id="newType">
+                    <option>Bireysel</option>
+                    <option>Kurumsal</option>
+                    <option>Ödeme Sağlayıcı</option>
+                  </select>
+                </div>
+              </div>
+              <button class="topbar-btn btn-primary" onclick="addAccount()">+ Hesap Ekle</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Kayıtlı Hesaplar</div>
+            <span class="badge badge-info" id="accountCount">4 hesap</span>
+          </div>
+          <table class="data-table" id="accountsTable">
+            <thead><tr><th>Alıcı</th><th>IBAN</th><th>Banka</th><th>Tip</th><th>Durum</th><th></th></tr></thead>
+            <tbody id="accountsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="panel" id="panel-payments">
+        <div class="card">
+          <div class="tabs" id="paymentTabs">
+            <button class="tab active" onclick="filterPayments('all',this)">Tümü</button>
+            <button class="tab" onclick="filterPayments('pending',this)">Bekleyen</button>
+            <button class="tab" onclick="filterPayments('approved',this)">Onaylı</button>
+            <button class="tab" onclick="filterPayments('rejected',this)">Reddedilen</button>
+          </div>
+          <table class="data-table" id="paymentsTable">
+            <thead><tr><th>Tarih</th><th>Alıcı</th><th>Tutar</th><th>Yöntem</th><th>Ref No</th><th>Durum</th><th></th></tr></thead>
+            <tbody id="paymentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- WITHDRAWALS -->
+      <div class="panel" id="panel-withdrawals">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Para Çekme İstekleri</div></div>
+          <table class="data-table">
+            <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>Tutar</th><th>Hedef IBAN</th><th>Durum</th><th></th></tr></thead>
+            <tbody id="withdrawalBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="panel" id="panel-logs">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">İşlem Geçmişi & Log Sistemi</div>
+            <span style="font-size:11px;color:var(--color-text-tertiary)">Son 24 saat · UTC+3</span>
+          </div>
+          <div class="card-body" style="padding:0 18px 14px;">
+            <div id="logsContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="panel" id="panel-users">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Kullanıcı Yönetimi</div>
+            <span class="badge badge-warn">Sadece Yönetici</span>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Son Giriş</th><th>2FA</th><th>Durum</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:500">Ali Kaya</td>
+                <td class="mono">ali@finpanel.tr</td>
+                <td><span class="role-admin">Yönetici</span></td>
+                <td style="color:var(--color-text-secondary)">Bugün 14:22</td>
+                <td><span class="badge badge-success">Aktif</span></td>
+                <td><span class="badge badge-success">Aktif</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Selin Öztürk</td>
+                <td class="mono">selin@finpanel.tr</td>
+                <td><span class="role-operator">Operatör</span></td>
+                <td style="color:var(--color-text-secondary)">Bugün 11:05</td>
+                <td><span class="badge badge-success">Aktif</span></td>
+                <td><span class="badge badge-success">Aktif</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Murat Şahin</td>
+                <td class="mono">murat@finpanel.tr</td>
+                <td><span class="role-operator">Operatör</span></td>
+                <td style="color:var(--color-text-secondary)">Dün 18:44</td>
+                <td><span class="badge badge-warn">Bekliyor</span></td>
+                <td><span class="badge badge-success">Aktif</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Deniz Yıldız</td>
+                <td class="mono">deniz@finpanel.tr</td>
+                <td><span class="role-operator">Operatör</span></td>
+                <td style="color:var(--color-text-secondary)">3 gün önce</td>
+                <td><span class="badge badge-danger">Kapalı</span></td>
+                <td><span class="badge badge-danger">Askıya Alındı</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="actionModal">
+    <div class="modal">
+      <div class="modal-title" id="modalTitle">İşlem Onayla</div>
+      <div id="modalBody" style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;"></div>
+      <div class="modal-actions">
+        <button class="topbar-btn btn-outline" onclick="closeModal()">İptal</button>
+        <button class="topbar-btn btn-primary" id="modalConfirm">Onayla</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS = {
+  admin: { pass: 'admin123', role: 'admin', name: 'Ali Kaya', roleLabel: 'Yönetici' },
+  operator: { pass: 'op456', role: 'operator', name: 'Selin Öztürk', roleLabel: 'Operatör' }
+};
+
+let currentUser = null;
+let currentAction = null;
+
+let accounts = [
+  { id:1, name:'Ahmet Yılmaz', iban:'TR88 0006 2000 1060 0006 2984 31', bank:'Garanti BBVA', type:'Bireysel', active:true },
+  { id:2, name:'Merve Demir Ltd.', iban:'TR33 0001 2009 4520 0058 0000 01', bank:'İş Bankası', type:'Kurumsal', active:true },
+  { id:3, name:'Can Aksoy', iban:'TR82 0004 6010 2888 0059 9846 20', bank:'Akbank', type:'Bireysel', active:true },
+  { id:4, name:'Papara Hesabı', iban:'TR91 0011 1000 0000 0100 0077 79', bank:'Papara', type:'Ödeme Sağlayıcı', active:false },
+];
+
+let payments = [
+  { id:'#P-0041', date:'28 Nis 2026', name:'Ahmet Yılmaz', amount:'₺12.500', method:'Havale', status:'approved' },
+  { id:'#P-0040', date:'28 Nis 2026', name:'Tech Firma A.Ş.', amount:'₺48.000', method:'EFT', status:'pending' },
+  { id:'#P-0039', date:'27 Nis 2026', name:'Merve Demir', amount:'₺3.200', method:'Papara', status:'pending' },
+  { id:'#P-0038', date:'27 Nis 2026', name:'Can Aksoy', amount:'₺8.750', method:'Havale', status:'reviewing' },
+  { id:'#P-0037', date:'26 Nis 2026', name:'Zeynep Kara', amount:'₺1.600', method:'EFT', status:'approved' },
+  { id:'#P-0036', date:'26 Nis 2026', name:'Kemal Öz', amount:'₺22.400', method:'EFT', status:'rejected' },
+];
+
+let withdrawals = [
+  { date:'28 Nis 2026', user:'Ahmet Y.', amount:'₺5.000', iban:'TR88 0006 ...2984', status:'pending' },
+  { date:'28 Nis 2026', user:'Merve D.', amount:'₺18.500', iban:'TR33 0001 ...0001', status:'approved' },
+  { date:'27 Nis 2026', user:'Can A.', amount:'₺2.750', iban:'TR82 0004 ...4620', status:'approved' },
+  { date:'26 Nis 2026', user:'Zeynep K.', amount:'₺9.100', iban:'TR91 0011 ...7779', status:'rejected' },
+];
+
+let logs = [
+  { time:'14:37', color:'#16a34a', msg:'Ödeme onaylandı — #P-0041 (₺12.500 / Ahmet Yılmaz)', user:'admin' },
+  { time:'14:12', color:'#1a5cff', msg:'Yeni ödeme talebi — #P-0040 (₺48.000 / Tech Firma A.Ş.)', user:'system' },
+  { time:'13:55', color:'#d97706', msg:'Hesap doğrulama bekliyor — Papara Hesabı', user:'operator' },
+  { time:'13:22', color:'#7c3aed', msg:'Kullanıcı girişi — operator (IP: 192.168.1.44)', user:'system' },
+  { time:'12:48', color:'#dc2626', msg:'Ödeme reddedildi — #P-0036 (₺22.400 / Kemal Öz) · Limit aşımı', user:'admin' },
+  { time:'11:30', color:'#16a34a', msg:'Para çekme onaylandı — Merve D. ₺18.500', user:'admin' },
+  { time:'10:15', color:'#1a5cff', msg:'Yeni hesap eklendi — Papara (TR91 0011 ...7779)', user:'operator' },
+  { time:'09:02', color:'#7c3aed', msg:'Kullanıcı girişi — admin (IP: 192.168.1.10)', user:'system' },
+];
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  const err = document.getElementById('loginError');
+  const usr = USERS[u];
+  if (usr && usr.pass === p) {
+    err.style.display = 'none';
+    currentUser = { ...usr, username: u };
+    document.getElementById('sidebarName').textContent = usr.name;
+    document.getElementById('sidebarRole').textContent = usr.roleLabel;
+    document.getElementById('sidebarAvatar').textContent = usr.name.charAt(0);
+    if (usr.role !== 'admin') {
+      document.getElementById('userNavItem').style.display = 'none';
+    }
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'flex';
+    renderAll();
+    addLog('info', `Kullanıcı girişi — ${usr.name} (${usr.roleLabel})`);
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('loginPass').focus(); });
+
+function doLogout() {
+  addLog('warn', `Kullanıcı çıkışı — ${currentUser.name}`);
+  currentUser = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {dashboard:'Gösterge Paneli', accounts:'Ödeme Hesapları', payments:'Gelen Ödeme Talepleri', withdrawals:'Para Çekme İstekleri', logs:'İşlem Geçmişi', users:'Kullanıcı Yönetimi'};
+  document.getElementById('topbarTitle').textContent = titles[id] || id;
+}
+
+function addLog(type, msg) {
+  const colors = { success:'#16a34a', info:'#1a5cff', warn:'#d97706', danger:'#dc2626' };
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  logs.unshift({ time, color: colors[type]||'#1a5cff', msg, user: currentUser ? currentUser.username : 'system' });
+  renderLogs();
+}
+
+function renderLogs() {
+  const c = document.getElementById('logsContainer');
+  c.innerHTML = logs.map(l => `
+    <div class="log-item">
+      <div class="log-dot" style="background:${l.color}"></div>
+      <div class="log-time">${l.time}</div>
+      <div class="log-msg">${l.msg}</div>
+      <div class="log-user">${l.user}</div>
+    </div>`).join('');
+}
+
+function renderAccounts() {
+  const tbody = document.getElementById('accountsBody');
+  tbody.innerHTML = accounts.map(a => `
+    <tr>
+      <td style="font-weight:500">${a.name}</td>
+      <td class="mono">${a.iban}</td>
+      <td style="color:var(--color-text-secondary)">${a.bank}</td>
+      <td style="color:var(--color-text-secondary)">${a.type}</td>
+      <td><span class="badge ${a.active ? 'badge-success' : 'badge-danger'}"><span class="badge-dot"></span>${a.active ? 'Aktif' : 'Pasif'}</span></td>
+      <td><button class="topbar-btn btn-outline btn-sm" onclick="toggleAccount(${a.id})">${a.active ? 'Durdur' : 'Aktif Et'}</button></td>
+    </tr>`).join('');
+  document.getElementById('accountCount').textContent = accounts.length + ' hesap';
+}
+
+function addAccount() {
+  const name = document.getElementById('newRecipient').value.trim();
+  const iban = document.getElementById('newIban').value.trim();
+  const bank = document.getElementById('newBank').value;
+  const type = document.getElementById('newType').value;
+  if (!name || !iban) { alert('Ad ve IBAN zorunludur.'); return; }
+  accounts.push({ id: Date.now(), name, iban, bank, type, active: true });
+  document.getElementById('newRecipient').value = '';
+  document.getElementById('newIban').value = '';
+  renderAccounts();
+  addLog('success', `Yeni hesap eklendi — ${name} (${bank})`);
+}
+
+function toggleAccount(id) {
+  const a = accounts.find(x => x.id === id);
+  if (!a) return;
+  a.active = !a.active;
+  renderAccounts();
+  addLog(a.active ? 'success' : 'warn', `Hesap ${a.active ? 'aktif edildi' : 'durduruldu'} — ${a.name}`);
+}
+
+let paymentFilter = 'all';
+function filterPayments(f, el) {
+  paymentFilter = f;
+  document.querySelectorAll('#paymentTabs .tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderPayments();
+}
+
+const statusMap = {
+  approved: ['badge-success', 'Onaylı'],
+  pending: ['badge-pending', 'Bekliyor'],
+  reviewing: ['badge-warn', 'İnceleniyor'],
+  rejected: ['badge-danger', 'Reddedildi']
+};
+
+function renderPayments() {
+  const filtered = paymentFilter === 'all' ? payments : payments.filter(p => p.status === paymentFilter);
+  const tbody = document.getElementById('paymentsBody');
+  tbody.innerHTML = filtered.map(p => {
+    const [cls, label] = statusMap[p.status] || ['badge-info', p.status];
+    const canAct = currentUser && (p.status === 'pending' || p.status === 'reviewing');
+    return `
+    <tr>
+      <td style="color:var(--color-text-secondary)">${p.date}</td>
+      <td style="font-weight:500">${p.name}</td>
+      <td style="font-weight:500">${p.amount}</td>
+      <td style="color:var(--color-text-secondary)">${p.method}</td>
+      <td class="mono">${p.id}</td>
+      <td><span class="badge ${cls}"><span class="badge-dot"></span>${label}</span></td>
+      <td style="display:flex;gap:4px;">
+        ${canAct ? `<button class="topbar-btn btn-outline btn-sm" style="color:var(--success);border-color:var(--success)" onclick="approvePayment('${p.id}')">Onayla</button><button class="topbar-btn btn-danger btn-sm" onclick="rejectPayment('${p.id}')">Reddet</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('incomingBadge').textContent = payments.filter(p => p.status === 'pending').length;
+}
+
+function approvePayment(id) {
+  openModal('Ödeme Onayı', `<b>${id}</b> numaralı ödeme talebi onaylanacak. Bu işlem geri alınamaz.`, () => {
+    const p = payments.find(x => x.id === id);
+    if (p) { p.status = 'approved'; renderPayments(); addLog('success', `Ödeme onaylandı — ${id} (${p.amount} / ${p.name})`); }
+  });
+}
+
+function rejectPayment(id) {
+  openModal('Ödeme Reddi', `<b>${id}</b> numaralı ödeme talebi reddedilecek. Bu işlem geri alınamaz.`, () => {
+    const p = payments.find(x => x.id === id);
+    if (p) { p.status = 'rejected'; renderPayments(); addLog('danger', `Ödeme reddedildi — ${id} (${p.amount} / ${p.name})`); }
+  }, true);
+}
+
+function renderWithdrawals() {
+  const tbody = document.getElementById('withdrawalBody');
+  tbody.innerHTML = withdrawals.map((w, i) => {
+    const [cls, label] = statusMap[w.status] || ['badge-info', w.status];
+    const canAct = currentUser && w.status === 'pending';
+    return `
+    <tr>
+      <td style="color:var(--color-text-secondary)">${w.date}</td>
+      <td style="font-weight:500">${w.user}</td>
+      <td style="font-weight:500">${w.amount}</td>
+      <td class="mono">${w.iban}</td>
+      <td><span class="badge ${cls}"><span class="badge-dot"></span>${label}</span></td>
+      <td style="display:flex;gap:4px;">
+        ${canAct ? `<button class="topbar-btn btn-outline btn-sm" style="color:var(--success);border-color:var(--success)" onclick="approveWithdrawal(${i})">Onayla</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function approveWithdrawal(i) {
+  const w = withdrawals[i];
+  openModal('Para Çekme Onayı', `<b>${w.user}</b> için ${w.amount} tutarındaki çekim onaylanacak.`, () => {
+    w.status = 'approved'; renderWithdrawals(); addLog('success', `Para çekme onaylandı — ${w.user} ${w.amount}`);
+  });
+}
+
+function openModal(title, body, onConfirm, isDanger) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  const btn = document.getElementById('modalConfirm');
+  btn.textContent = isDanger ? 'Reddet' : 'Onayla';
+  btn.className = 'topbar-btn ' + (isDanger ? 'btn-danger' : 'btn-primary');
+  currentAction = onConfirm;
+  document.getElementById('actionModal').classList.add('open');
+}
+
+document.getElementById('modalConfirm').onclick = () => { if (currentAction) currentAction(); closeModal(); };
+function closeModal() { document.getElementById('actionModal').classList.remove('open'); currentAction = null; }
+
+function renderAll() {
+  renderAccounts();
+  renderPayments();
+  renderWithdrawals();
+  renderLogs();
+}
+</script>
